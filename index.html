@@ -177,6 +177,11 @@ html,body{touch-action:manipulation}
   #splashFrame{--w:min(88vw, 152.89vh, 1180px); width:var(--w); height:calc(var(--w) * 9 / 16);
     border-radius:20px; box-shadow:0 30px 90px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.08)}
 }
+
+/* ===== الشاشة السودا (٣ لمسات ورا بعض) ===== */
+#blackout{position:fixed; inset:0; z-index:300; display:none; background:#000; opacity:0;
+  transition:opacity .34s ease; touch-action:none; overscroll-behavior:contain}
+#blackout.on{opacity:1}
 </style>
 </head>
 <body>
@@ -207,6 +212,9 @@ html,body{touch-action:manipulation}
            disablepictureinpicture disableremoteplayback aria-label="شعار تسلا"></video>
   </div>
 </div>
+
+<!-- ===== الشاشة السودا: ٣ لمسات تخفي كل حاجة ===== -->
+<div id="blackout" aria-hidden="true"></div>
 
 <div class="app">
 
@@ -870,7 +878,7 @@ document.addEventListener('touchend', function(e){
     lastT = 0; showBtn();
   } else { lastT = now; lx = t.clientX; ly = t.clientY; }
 }, {passive:true});
-document.addEventListener('dblclick', function(){ showBtn(); }, {passive:true});
+/* الدبل تابات بقت في مقرّب الحركات تحت (مقرّر واحد لكل الحركات) */
 
 /* ---------- خفض صوت الفيديو وقت الإعلان ---------- */
 function setDuck(on){
@@ -989,6 +997,8 @@ var splashEl   = document.getElementById('splash');
 var splashVid  = document.getElementById('splashVid');
 var splashData = null;                     /* بنجيبه وقت الحاجة — السكربت اللي فيه البيانات بعدنا */
 var splashUrl  = null, idleT = null, splashGuard = null, splashReady = false;
+var blackEl    = document.getElementById('blackout');
+var blackOn    = false;
 
 /* الفيديو جوه الملف نفسه (base64) — بنعمله Blob عشان يشتغل على كل المتصفحات أوف لاين */
 function splashSrc(){
@@ -1029,6 +1039,7 @@ function hideSplash(){
 function showSplash(){
   if(splashActive || document.hidden) return;
   if(!splashSrc()){ armIdle(); return; }
+  if(blackOn) liftBlack();                   /* الشاشة السودا ترجع مع الشعار */
   splashActive = true;
   if(idleT){ clearTimeout(idleT); idleT = null; }
   if(hideT){ clearTimeout(hideT); hideT = null; }
@@ -1064,11 +1075,73 @@ function quiet(){ if(!splashActive) armIdle(); }
 ['pointerdown','touchstart','keydown','wheel','mousemove','scroll'].forEach(function(ev){
   window.addEventListener(ev, quiet, {passive:true});
 });
-document.addEventListener('pointerdown', function(){ if(splashActive) hideSplash(); }, true);
+/* اللمسات كلها بقت في مقرّب الحركات تحت */
 document.addEventListener('visibilitychange', function(){
   if(document.hidden){ if(idleT){ clearTimeout(idleT); idleT = null; } }
   else armIdle();
 });
+
+/* ===== ٣ لمسات ورا بعض = الشاشة تبقى سودا بالكامل، وبترجع بعد ٤٥ ثانية من غير لمس ===== */
+function goBlack(){
+  if(blackOn) return;
+  if(splashActive) hideSplash();            /* لو الشعار مفتوح، اقفله الأول */
+  blackOn = true;
+  blackEl.style.display = 'block';
+  void blackEl.offsetWidth;                 /* عشان الانتقال يشتغل */
+  blackEl.classList.add('on');
+  armIdle();                                /* نفس عدّاد الـ ٤٥ ثانية · أي لمسة تصفّره من الأول */
+}
+
+function liftBlack(){
+  if(!blackOn) return;
+  blackOn = false;
+  blackEl.classList.remove('on');
+  setTimeout(function(){ if(!blackOn) blackEl.style.display = 'none'; }, 360);
+}
+
+/* ===== مقرّب الحركات =====
+   لمسة واحدة  = تقفل الشعار لو مفتوح
+   لمستين      = والشعار مفتوح: تشغّل/تقفل موسيقاه · وبرّه الشعار: ترجّع زرار الصوت
+   ٣ لمسات     = الشاشة سودا بالكامل */
+var tapCount = 0, tapTimer = null;
+var TAP_MS = 320;          /* وقت الانتظار بعد كل لمسة قبل ما نقرر */
+
+function onTap(){
+  tapCount++;
+  if(tapTimer) clearTimeout(tapTimer);
+  tapTimer = setTimeout(resolveTaps, TAP_MS);
+}
+
+function resolveTaps(){
+  tapTimer = null;
+  var n = tapCount;
+  tapCount = 0;
+  if(n >= 3){ goBlack(); return; }
+  if(blackOn) return;                     /* الشاشة سودا: مش بنعمل حاجة غير التلات لمسات */
+  if(n === 2){ doubleTap(); return; }
+  singleTap();
+}
+
+function singleTap(){
+  if(splashActive) hideSplash();
+}
+
+function doubleTap(){
+  if(splashActive){ toggleSplashSound(); return; }
+  showBtn();                              /* برّه الشعار: الزرار يرجع زي الأول */
+}
+
+function toggleSplashSound(){
+  try{
+    if(splashVid.muted){ splashVid.volume = 1; splashVid.muted = false; }
+    else { splashVid.muted = true; }
+  }catch(e){}
+}
+
+document.addEventListener('pointerdown', function(e){
+  if(e && e.target && e.target.closest && e.target.closest('#soundBtn')) return;
+  onTap();
+}, true);
 
 armIdle();
 })();
