@@ -203,9 +203,14 @@ html,body{touch-action:manipulation}
    المشغل بيترسم ٢٥٪ أكبر من البلوك وبيتقص من كل ناحية، فشريط العنوان
    واللوجو وأزرار المشاركة بيبقوا برّه الصورة خالص، والدرع بيمنع الهوفر
    واللمس من إنهم يظهّروا أي حاجة تانية. */
-#ytWrap iframe,#ytBox iframe,.vwrap iframe{transform:scale(1.25) !important; transform-origin:50% 50% !important}
-#ytFade{position:absolute; z-index:5; left:0; right:0; bottom:0; height:11%; pointer-events:none;
-  background:linear-gradient(180deg, rgba(5,7,10,0) 0%, rgba(5,7,10,.58) 42%, rgba(5,7,10,.99) 62%, #05070A 78%)}
+/* المشغل أطول من البلوك بـ ١٤٤ بكسل (٧٢ فوق و٧٢ تحت) ومسحوب لفوق،
+   فيوتيوب بيحط الفيديو في النص بالظبط والشريطين الزيادة برّه الصورة:
+   شريط العنوان واللوجو وأزرار المشاركة كلهم بيقعدوا هناك، والفيديو نفسه
+   بيبان كامل من غير أي قص. */
+#ytWrap iframe,#ytBox iframe,.vwrap iframe{position:absolute !important; left:0 !important; top:-72px !important;
+  width:100% !important; height:calc(100% + 144px) !important; max-width:none !important;
+  border:0 !important; display:block !important; transform:none !important}
+#ytFade{display:none}
 #ytShield{position:absolute; z-index:4; inset:0; background:transparent; pointer-events:auto;
   touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   -webkit-tap-highlight-color:transparent; cursor:default}
@@ -233,8 +238,8 @@ html,body{touch-action:manipulation}
 .vcard.playing .vposter,.vcard.playing .vplay{display:none}
 .vshield{position:absolute; inset:0; z-index:4; pointer-events:auto; touch-action:pan-y;
   -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent}
-.vfade{position:absolute; z-index:5; left:0; right:0; bottom:0; height:12%; pointer-events:none;
-  background:linear-gradient(180deg, rgba(5,7,10,0) 0%, rgba(5,7,10,.6) 42%, rgba(5,7,10,.99) 62%, #05070A 78%)}
+.vfade{position:absolute; z-index:5; left:0; right:0; bottom:0; height:16%; pointer-events:none;
+  background:linear-gradient(180deg, rgba(5,7,10,0) 0%, rgba(5,7,10,.34) 55%, rgba(5,7,10,.62) 100%)}
 .vbtn{position:absolute; z-index:6; width:30px; height:30px; border-radius:50%; display:none;
   align-items:center; justify-content:center; background:rgba(8,11,15,.72); border:1px solid rgba(255,255,255,.22);
   color:#fff; cursor:pointer; padding:0; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
@@ -1234,7 +1239,8 @@ function pinIframe(){
   f.style.top = '0'; f.style.left = '0';
   f.style.width = '100%'; f.style.height = '100%';
   f.style.border = '0'; f.style.display = 'block';
-  f.style.transform = 'scale(1.25)'; f.style.transformOrigin = '50% 50%';
+  f.style.transform = 'none'; f.style.top = '-72px'; f.style.left = '0';
+  f.style.height = 'calc(100% + 144px)'; f.style.maxWidth = 'none';
 }
 
 function build(){
@@ -1611,7 +1617,7 @@ function ensureApi(ok, fail){
 }
 function pinIn(scope){
   var f = scope.querySelector('iframe'); if(!f) return;
-  f.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;transform:scale(1.25);transform-origin:50% 50%';
+  f.style.cssText = 'position:absolute;left:0;top:-72px;width:100%;height:calc(100% + 144px);border:0;display:block;max-width:none';
 }
 function curVid(){
   try{ var d = player && player.getVideoData && player.getVideoData(); return (d && d.video_id) ? d.video_id : IDS[0]; }catch(e){ return IDS[0]; }
