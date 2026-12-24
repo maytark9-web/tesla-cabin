@@ -1039,6 +1039,7 @@ btn.addEventListener('click', function(e){
   e.stopPropagation();
   muted = !muted;
   applyMute(); paint(); showBtn();
+  nudge();
 });
 paint();
 showBtn();
@@ -1077,7 +1078,16 @@ function ok(){
   if(!videoOk){ videoOk = true; showBtn(); }
 }
 
-var lastPos = -1, stuckMs = 0, bufMs = 0, nextAt = 0, playedOnce = false;
+var lastPos = -1, stuckMs = 0, bufMs = 0, nextAt = 0, playedOnce = false, skipTries = 0;
+
+/* محاولة تشغيل تانية — بتحصل لما المتصفح يمنع التشغيل التلقائي لحد أول لمسة */
+function nudge(){
+  if(wideIsOpen || !player) return;
+  try{
+    var st = player.getPlayerState();
+    if(st !== 1 && st !== 3){ if(muted) player.mute(); player.playVideo(); }
+  }catch(e){}
+}
 
 function next(){
   /* منع إن الفيديو يتخطّى مرتين في نفس اللحظة (onStateChange + الحرس) */
@@ -1120,7 +1130,11 @@ function chainWatch(){
   /* -1 مش بدأ · 3 بيحمّل · 5 مجهّز — لو فضل كده ٢٥ ثانية نعدّي */
   stuckMs = 0; lastPos = -1;
   bufMs += 1000;
-  if(bufMs >= 25000){ bufMs = 0; skipNow(); }
+  if(bufMs >= 25000){
+    bufMs = 0;
+    if(playedOnce || skipTries >= 2){ skipTries = 0; skipNow(); }
+    else { skipTries++; nudge(); }   /* لسه محصلش تشغيل خالص: نجرب تاني بدل ما نعدّي كل الفيديوهات */
+  }
 }
 setInterval(chainWatch, 1000);
 
@@ -1398,6 +1412,7 @@ function resolveTaps(){
 }
 
 function singleTap(){
+  if(!splashActive) nudge();
   /* السبلاش بيفضل شغال لحد ما يدوس ٣ دوسات ورا بعض — لمسة واحدة مش بتقفله.
      بس لو المتصفح كان مكتّم صوته لوحده، أول لمسة بتفتح الصوت ونعيد الكليب من أوله
      عشان الصوت والصورة يبقوا مع بعض. */
