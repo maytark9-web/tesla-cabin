@@ -211,6 +211,12 @@ html,body{touch-action:manipulation}
   width:100% !important; height:calc(100% + 144px) !important; max-width:none !important;
   border:0 !important; display:block !important; transform:none !important}
 #ytFade{display:none}
+/* المشغل مبيبانش غير لما الفيديو يشتغل فعلاً — عشان علامة الانتظار بتاعة يوتيوب
+   (أيقونة الإيقاف الكبيرة في النص) متظهرش في أول ثانية */
+#ytWrap{opacity:0; transition:opacity .32s ease}
+#introVideo.live #ytWrap{opacity:1}
+#ytBox .vwrap{opacity:0; transition:opacity .3s ease}
+#ytBox.live .vwrap{opacity:1}
 #ytShield{position:absolute; z-index:4; inset:0; background:transparent; pointer-events:auto;
   touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   -webkit-tap-highlight-color:transparent; cursor:default}
@@ -233,9 +239,12 @@ html,body{touch-action:manipulation}
   transition:transform .18s ease, background .18s ease}
 .vframe:hover .vplay i{transform:scale(1.07); background:rgba(76,194,255,.88)}
 .vplay svg{width:21px; height:21px; fill:#fff; margin-left:3px}
-.vwrap{position:absolute; inset:0; z-index:2; overflow:hidden; display:none; background:#05070A}
+.vwrap{position:absolute; inset:0; z-index:2; overflow:hidden; display:none; background:#05070A;
+  opacity:0; transition:opacity .3s ease}
 .vcard.playing .vwrap{display:block}
-.vcard.playing .vposter,.vcard.playing .vplay{display:none}
+.vcard.live .vwrap{opacity:1}
+.vcard.playing .vplay{display:none}
+.vcard.live .vposter{display:none}
 .vshield{position:absolute; inset:0; z-index:4; pointer-events:auto; touch-action:pan-y;
   -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent}
 .vfade{position:absolute; z-index:5; left:0; right:0; bottom:0; height:16%; pointer-events:none;
@@ -1270,6 +1279,7 @@ function build(){
         },
         onStateChange: function(e){
           if(e.data === 1 || e.data === 3 || e.data === 5){ ok(); }   /* بيشغّل */
+          if(e.data === 1){ wrap.classList.add('live'); }
           if(e.data === 0){ next(); }                                  /* خلص — اللي بعده */
         },
         onError: function(){
@@ -1696,7 +1706,10 @@ function buildWide(vid, at){
               }, 400);
             }
           },
-          onStateChange: function(e){ if(e.data === 0){ closeWide(); } },
+          onStateChange: function(e){
+            if(e.data === 1) boxEl.classList.add('live');
+            if(e.data === 0){ closeWide(); }
+          },
           onError: function(){ boxEl.classList.add('failed'); }
         }
       });
@@ -1752,7 +1765,7 @@ function closeWide(){
   try{ if(mPlayer && mPlayer.destroy) mPlayer.destroy(); }catch(e){}
   mPlayer = null;
   wideWrap.innerHTML = '';
-  boxEl.classList.remove('paused', 'failed');
+  boxEl.classList.remove('paused', 'failed', 'live');
   mPaused = false; paintPlay();
   try{ if(player){ if(muted) player.mute(); player.playVideo(); } }catch(e){}
   armIdle();
@@ -1794,7 +1807,7 @@ function stopCard(card){
   card.__p = null;
   try{ if(p && p.destroy) p.destroy(); }catch(e){}
   if(wrap) wrap.innerHTML = '';
-  card.classList.remove('playing');
+  card.classList.remove('playing', 'live');
   if(activeCard === card) activeCard = null;
 }
 
@@ -1832,7 +1845,10 @@ function playCard(card){
               }catch(x){}
             }, 1400);
           },
-          onStateChange: function(e){ if(e.data === 0) stopCard(card); },
+          onStateChange: function(e){
+            if(e.data === 1) card.classList.add('live');
+            if(e.data === 0) stopCard(card);
+          },
           onError: function(){ stopCard(card); flashNeed(card); }
         }
       });
