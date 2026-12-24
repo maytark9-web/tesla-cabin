@@ -1707,7 +1707,7 @@ function buildWide(vid, at){
             }
           },
           onStateChange: function(e){
-            if(e.data === 1) boxEl.classList.add('live');
+            if(e.data === 1) setTimeout(function(){ if(wideIsOpen) boxEl.classList.add('live'); }, 1200);
             if(e.data === 0){ closeWide(); }
           },
           onError: function(){ boxEl.classList.add('failed'); }
@@ -1846,7 +1846,7 @@ function playCard(card){
             }, 1400);
           },
           onStateChange: function(e){
-            if(e.data === 1) card.classList.add('live');
+            if(e.data === 1) setTimeout(function(){ if(card.classList.contains('playing')) card.classList.add('live'); }, 1200);
             if(e.data === 0) stopCard(card);
           },
           onError: function(){ stopCard(card); flashNeed(card); }
