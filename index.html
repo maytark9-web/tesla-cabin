@@ -113,26 +113,25 @@ details[open] summary::after{content:" −"}
 
 /* ===== فيديو المقدمة (يوتيوب) + زرار الصوت ===== */
 html,body{touch-action:manipulation}
-#introVideo{position:fixed; inset:0; z-index:0; overflow:hidden; background:#05070A; pointer-events:none}
+/* فيديو المقدمة بقى بلوك 16:9 في أول الصفحة زي أي إمبيد يوتيوب، وبيتلاشى مع السكرول */
+#introVideo{position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#05070A;
+  border:1px solid var(--line); border-radius:20px; margin:0 0 18px; pointer-events:none;
+  transform-origin:50% 0; will-change:opacity, transform; -webkit-backface-visibility:hidden; backface-visibility:hidden}
 /* الغلاف بيتحركش، والـ iframe بيتحط جواه — عشان مشغل يوتيوب بيستبدل الـ div بـ iframe */
-#ytWrap{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-  width:100vw; height:56.25vw; min-width:177.78vh; min-height:100vh; z-index:2; overflow:hidden}
-@supports (height:100dvh){
-  #ytWrap{min-width:177.78dvh; min-height:100dvh}
-}
+#ytWrap{position:absolute; inset:0; width:100%; height:100%; z-index:2; overflow:hidden}
 #ytWrap > div,#ytWrap > iframe,#ytHolder{position:absolute; top:0; left:0; display:block;
   width:100% !important; height:100% !important; border:0; transform:none; margin:0}
-#videoFallback{position:absolute; z-index:1; inset:0; display:none; flex-direction:column; align-items:center; justify-content:flex-start;
-  gap:10px; padding:96px 28px 28px; text-align:center; color:var(--muted); font-size:13px; line-height:1.9;
+#videoFallback{position:absolute; z-index:1; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:6px; padding:14px 18px; text-align:center; color:var(--muted); font-size:12px; line-height:1.7;
   background:radial-gradient(120% 80% at 50% 18%, #16202B 0%, #0B0D10 72%)}
 #videoFallback.show{display:flex}
 #videoFallback b{color:var(--text); font-size:15px; font-weight:800}
 #videoFallback span{max-width:300px}
-#retryBtn{font:inherit; font-size:13px; font-weight:700; color:var(--text); background:rgba(255,255,255,.08);
+#retryBtn{pointer-events:auto; font:inherit; font-size:13px; font-weight:700; color:var(--text); background:rgba(255,255,255,.08);
   border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:10px 18px; cursor:pointer;
   -webkit-tap-highlight-color:transparent; margin-top:2px}
-#introScrim{position:absolute; z-index:3; inset:0;
-  background:linear-gradient(180deg, rgba(11,13,16,.26) 0%, rgba(11,13,16,.50) 34%, rgba(11,13,16,.84) 66%, rgba(11,13,16,.96) 100%)}
+#introScrim{position:absolute; z-index:3; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(11,13,16,0) 55%, rgba(11,13,16,.55) 100%)}
 
 #soundBtn{position:fixed; z-index:80; top:calc(12px + env(safe-area-inset-top)); left:calc(12px + env(safe-area-inset-left));
   display:inline-flex; align-items:center; gap:8px; font:inherit; font-size:12.5px; font-weight:700; color:var(--text);
@@ -150,7 +149,7 @@ html,body{touch-action:manipulation}
 #soundBtn:not(.muted){border-color:rgba(76,194,255,.55); color:#EAF6FF; box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(76,194,255,.25)}
 
 .app{position:relative; z-index:1}
-.intro{min-height:74vh; display:flex; flex-direction:column; justify-content:flex-end; padding:0 2px 20px}
+.intro{padding:0 2px 20px}
 .intro .top{margin:0 0 10px; flex-wrap:wrap; row-gap:8px}
 .intro .top>div{flex:1 1 100%; min-width:0}
 .intro h1{font-size:26px; line-height:1.25; text-shadow:0 2px 20px rgba(0,0,0,.9),0 0 4px rgba(0,0,0,.7)}
@@ -161,7 +160,6 @@ html,body{touch-action:manipulation}
 .card{background:rgba(20,24,29,.78); -webkit-backdrop-filter:blur(12px) saturate(115%); backdrop-filter:blur(12px) saturate(115%)}
 @media (min-width:700px){
   .app{background:rgba(12,15,19,.62) !important; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px)}
-  .intro{min-height:60vh}
 }
 
 /* ===== سبلاش شعار تسلا (بيظهر بعد ٤٥ ثانية من غير لمس) ===== */
@@ -171,10 +169,12 @@ html,body{touch-action:manipulation}
 #splashFrame{position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center;
   overflow:hidden; background:#000}
 #splashVid{display:block; width:100%; height:100%; object-fit:contain; background:#000}
-/* لاب توب / كمبيوتر: إطار 16:9 في النص */
-@media (orientation:landscape) and (min-width:820px){
+/* الشكل بيتحدد من نسبة الشاشة نفسها مش من رقم عرض ثابت:
+   أي شاشة أعرض من طولها (لاب توب، أو موبايل بالعرض، أو موبايل على وضع الديسكتوب) = إطار 16:9 في النص
+   وأي شاشة طويلة (موبايل/تابلت بالطول) = السبلاش بالطول زي تيك توك */
+@media (min-aspect-ratio: 1/1){
   #splash{background:rgba(3,4,6,.96); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
-  #splashFrame{--w:min(88vw, 152.89vh, 1180px); width:var(--w); height:calc(var(--w) * 9 / 16);
+  #splashFrame{--w:min(94vw, 167.1vh, 1180px); width:var(--w); height:calc(var(--w) * 9 / 16);
     border-radius:20px; box-shadow:0 30px 90px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.08)}
 }
 
@@ -185,16 +185,6 @@ html,body{touch-action:manipulation}
 </style>
 </head>
 <body>
-<!-- ===== فيديو المقدمة ===== -->
-<div id="introVideo" aria-hidden="true">
-  <div id="videoFallback">
-    <b>فيديو المقدمة مش بيتحمّل دلوقتي</b>
-    <span>محتاج إنترنت. باقي الموقع شغال عادي، وكل الإعلانات والتسجيلات جوه الملف.</span>
-    <button id="retryBtn" type="button">جرّب تاني</button>
-  </div>
-  <div id="introScrim"></div>
-</div>
-
 <button id="soundBtn" class="muted show" type="button" aria-pressed="false" aria-label="تشغيل صوت الفيديو">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 3.4 7.1 7.9H3.4v8.2h3.7L12 20.6V3.4Z" fill="currentColor"/>
@@ -218,6 +208,16 @@ html,body{touch-action:manipulation}
 
 <div class="app">
 
+  <!-- ===== فيديو المقدمة: بلوك 16:9 في الأول، بيتلاشى مع السكرول ===== -->
+  <div id="introVideo" aria-hidden="true">
+    <div id="videoFallback">
+      <b>فيديو المقدمة مش بيتحمّل دلوقتي</b>
+      <span>محتاج إنترنت. باقي الموقع شغال عادي، وكل الإعلانات والتسجيلات جوه الملف.</span>
+      <button id="retryBtn" type="button">جرّب تاني</button>
+    </div>
+    <div id="introScrim"></div>
+  </div>
+
   <div class="intro">
   <header class="top">
     <div>
@@ -226,9 +226,9 @@ html,body{touch-action:manipulation}
     </div>
     <span class="pill">نسخة تجريبية</span>
   </header>
-  <p class="introline"><b>المقدمة:</b> فيلم تسلا موديل واي — ٦٠ ثانية، وبعده فيلم الموديل واي. الفيديو شغال طول ما الموقع مفتوح.</p>
+  <p class="introline"><b>المقدمة:</b> فيلم تسلا موديل واي، ٦٠ ثانية، وبعده فيلم الموديل واي. الفيديو فوق في أول الصفحة وبيتلاشى لما تنزل لتحت.</p>
   <p class="introline">دوس مرتين على الشاشة لو زرار الصوت اختفى · الفيديو من قناة Tesla على يوتيوب.</p>
-  <p class="introline"><b>شعار تسلا:</b> لو سبت الشاشة ٤٥ ثانية من غير لمس، الشعار بيظهر لوحده — دوس عليه يختفي.</p>
+  <p class="introline"><b>شعار تسلا:</b> لو سبت الشاشة ٤٥ ثانية من غير لمس، الشعار بيظهر ويلف بصوته وبيفضل شغال. ٣ دوسات ورا بعض بيقفلوه ويخلّوا الشاشة سودا.</p>
   </div>
 
   <section class="card">
@@ -996,7 +996,10 @@ var IDLE_MS = 45000;                       /* ٤٥ ثانية من غير لمس
 var splashEl   = document.getElementById('splash');
 var splashVid  = document.getElementById('splashVid');
 var splashData = null;                     /* بنجيبه وقت الحاجة — السكربت اللي فيه البيانات بعدنا */
-var splashUrl  = null, idleT = null, splashGuard = null, splashReady = false;
+var splashUrl  = null, idleT = null, splashReady = false;
+var splashWatch = null, splashPos = -1, splashStuck = 0, splashErr = 0;
+var splashUserMuted = false;   /* هو قفل الصوت بدوسة مزدوجة */
+var splashAutoMuted = false;   /* المتصفح هو اللي رفض الصوت التلقائي */
 var blackEl    = document.getElementById('blackout');
 var blackOn    = false;
 /* الشعار بيتقفل بالسحبة يمين ← شمال، ويرجع شمال ← يمين. بنفتكر الاختيار بعد الريفريش */
@@ -1032,7 +1035,7 @@ function armIdle(){
 function hideSplash(){
   if(!splashActive) return;
   splashActive = false;
-  if(splashGuard){ clearTimeout(splashGuard); splashGuard = null; }
+  stopSplashWatch();
   splashEl.classList.remove('on');
   setTimeout(function(){ if(!splashActive) splashEl.style.display = 'none'; }, 360);
   try{ splashVid.pause(); }catch(e){}
@@ -1055,27 +1058,73 @@ function showSplash(){
   splashEl.style.display = 'flex';
   void splashEl.offsetWidth;                 /* عشان الانتقال يشتغل */
   splashEl.classList.add('on');
-  try{ splashVid.currentTime = 0; }catch(e){}
-  /* صوت الشعار بتاعه لوحده — والفيديو الخلفي بيفضل مكتوم.
-     لو المتصفح رفض الصوت التلقائي، بنشغّل الشعار من غير صوت بدل ما نقفله. */
+  splashErr = 0;
+  splashAutoMuted = false;                   /* كل مرة بنجرّب الصوت من جديد */
+  playSplash(true);                          /* بيلف بلا حدود ومفيش أي قفل بالوقت */
+  startSplashWatch();
+}
+
+/* تشغيل السبلاش بصوته: صوت الشعار بتاعه لوحده والفيديو الخلفي بيفضل مكتوم.
+   لو المتصفح رفض الصوت التلقائي (زي أغلب الموبايلات)، بنشغّله مكتوم ونكمل —
+   والدوس المزدوج هو اللي يفتح الصوت، ومش بنقفل السبلاش في أي حالة. */
+function playSplash(fromStart){
+  if(!splashActive || !splashVid) return;
+  var wantSound = !splashUserMuted;
+  try{
+    splashVid.loop = true;
+    if(fromStart){ splashVid.currentTime = 0; }
+    splashVid.muted = !wantSound;
+    if(wantSound){ splashVid.volume = 1; }
+  }catch(e){}
   var pr = null;
-  try{ splashVid.muted = false; splashVid.volume = 1; }catch(e){}
   try{ pr = splashVid.play(); }catch(e){}
   if(pr && pr.catch){
     pr.catch(function(){
+      if(!splashActive || !wantSound) return;
+      splashAutoMuted = true;                /* المتصفح رفض الصوت من غير لمسة */
       try{
         splashVid.muted = true;
         var p2 = splashVid.play();
-        if(p2 && p2.catch){ p2.catch(function(){ setTimeout(hideSplash, 900); }); }
-      }catch(e2){ setTimeout(hideSplash, 900); }
+        if(p2 && p2.catch){ p2.catch(function(){}); }   /* الحرس تحت بيعيد المحاولة */
+      }catch(e2){}
     });
   }
-  splashGuard = setTimeout(hideSplash, 15000);   /* شبكة أمان لو «انتهى» مجاش */
+}
+
+/* حرس: لو الفيديو وقف أو اتعثر بنشغّله تاني — السبلاش بيفضل شغال لحد ٣ دوسات */
+function stopSplashWatch(){ if(splashWatch){ clearInterval(splashWatch); splashWatch = null; } }
+function startSplashWatch(){
+  stopSplashWatch();
+  splashPos = -1; splashStuck = 0;
+  splashWatch = setInterval(function(){
+    if(!splashActive){ stopSplashWatch(); return; }
+    if(document.hidden) return;
+    var v = splashVid, t = 0;
+    try{ t = v.currentTime || 0; }catch(e){}
+    if(v.paused || v.ended){ playSplash(v.ended); splashPos = -1; splashStuck = 0; return; }
+    if(Math.abs(t - splashPos) < 0.05){
+      splashStuck += 1000;
+      if(splashStuck >= 4000){ splashStuck = 0; playSplash(true); }   /* واقف مكانه ٤ ثواني */
+    } else { splashStuck = 0; }
+    splashPos = t;
+  }, 1000);
 }
 
 if(splashVid){
-  splashVid.addEventListener('ended', hideSplash);
-  splashVid.addEventListener('error', function(){ setTimeout(hideSplash, 200); });
+  splashVid.addEventListener('ended', function(){ if(splashActive) playSplash(true); });
+  splashVid.addEventListener('error', function(){
+    if(!splashActive) return;
+    splashErr++;
+    if(splashErr === 3){                     /* الملف نفسه اتخربط؟ نبنيه تاني من الداتا */
+      splashErr = 0;
+      try{ splashVid.removeAttribute('src'); }catch(e){}
+      splashReady = false; splashUrl = null;
+      splashSrc();
+    }
+    setTimeout(function(){ if(splashActive) playSplash(true); }, 600);
+  });
+  splashVid.addEventListener('loadeddata', function(){ if(splashActive && splashVid.paused) playSplash(false); });
+  splashVid.addEventListener('stalled', function(){ if(splashActive) playSplash(false); });
 }
 
 /* أي حركة = نأجل الشعار · أي لمسة والشعار مفتوح = نقفله */
@@ -1086,7 +1135,7 @@ function quiet(){ if(!splashActive) armIdle(); }
 /* اللمسات كلها بقت في مقرّب الحركات تحت */
 document.addEventListener('visibilitychange', function(){
   if(document.hidden){ if(idleT){ clearTimeout(idleT); idleT = null; } }
-  else armIdle();
+  else { if(splashActive) playSplash(false); armIdle(); }
 });
 
 /* ===== ٣ لمسات ورا بعض = الشاشة تبقى سودا بالكامل، وبترجع بعد ٤٥ ثانية من غير لمس ===== */
@@ -1131,7 +1180,13 @@ function resolveTaps(){
 }
 
 function singleTap(){
-  if(splashActive) hideSplash();
+  /* السبلاش بيفضل شغال لحد ما يدوس ٣ دوسات ورا بعض — لمسة واحدة مش بتقفله.
+     بس لو المتصفح كان مكتّم صوته لوحده، أول لمسة بتفتح الصوت ونعيد الكليب من أوله
+     عشان الصوت والصورة يبقوا مع بعض. */
+  if(splashActive && splashVid.muted && !splashUserMuted){
+    splashAutoMuted = false;
+    playSplash(true);
+  }
 }
 
 function doubleTap(){
@@ -1141,9 +1196,15 @@ function doubleTap(){
 
 function toggleSplashSound(){
   try{
-    if(splashVid.muted){ splashVid.volume = 1; splashVid.muted = false; }
-    else { splashVid.muted = true; }
+    if(splashVid.muted){
+      splashUserMuted = false; splashAutoMuted = false;
+      splashVid.volume = 1; splashVid.muted = false;
+    } else {
+      splashUserMuted = true;
+      splashVid.muted = true;
+    }
   }catch(e){}
+  if(splashVid.paused) playSplash(false);    /* لو كان واقف نشغّله تاني */
 }
 
 /* ===== السحبة الأفقية =====
@@ -1182,6 +1243,24 @@ function setSplashOff(off){
     armIdle();
   }
 }
+
+/* ===== فيديو المقدمة فوق: بيتلاشى مع السكرول (مربوط بموضع السكرول مش بمؤقت) ===== */
+var introEl = document.getElementById('introVideo');
+var fadeRaf = null;
+function paintIntroFade(){
+  fadeRaf = null;
+  if(!introEl) return;
+  var h = introEl.offsetHeight || 1;
+  var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+  var p = y / (h * 0.85);
+  if(p < 0) p = 0; else if(p > 1) p = 1;
+  introEl.style.opacity = String(1 - p);
+  introEl.style.transform = 'translateY(' + (-16 * p).toFixed(1) + 'px) scale(' + (1 - 0.04 * p).toFixed(3) + ')';
+}
+function queueIntroFade(){ if(!fadeRaf) fadeRaf = window.requestAnimationFrame(paintIntroFade); }
+window.addEventListener('scroll', queueIntroFade, {passive:true});
+window.addEventListener('resize', queueIntroFade);
+paintIntroFade();
 
 armIdle();
 })();
