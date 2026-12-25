@@ -549,7 +549,7 @@ body.wideOpen{overflow:hidden}
       <span class="tag" id="annKind">لسه مفيش</span>
       <div class="wave"><i></i><i></i><i></i><i></i></div>
     </div>
-    <p class="ann" id="annText">لسه مفيش إعلان. افتح الأبواب عند نقطة الالتقاط، أو وصّل العربية للوجهة، أو استخدم الأزرار تحت.</p>
+    <p class="ann" id="annText">لسه مفيش إعلان. ابدأ الرحلة أو افتح الأبواب عند نقطة الالتقاط، أو وصّل العربية للوجهة، أو استخدم الأزرار تحت.</p>
     <p class="empty" id="annStyle"></p>
     <p class="srcline" id="annSrc"></p>
     <audio id="annAudio" preload="auto"></audio>
@@ -590,7 +590,7 @@ body.wideOpen{overflow:hidden}
   <section class="card">
     <h2>القواعد اللي مبرمج عليها</h2>
     <div class="rowline">
-      <label for="ruleBoard">إعلان الصعود لما الأبواب تتفتح<p>يتشغّل مرة واحدة في الرحلة، وقت ما العربية تكون واقفة عند نقطة الالتقاط.</p></label>
+      <label for="ruleBoard">إعلان الصعود أول الرحلة<p>يتشغّل مرة واحدة في الرحلة، والعربية لسه واقفة عند نقطة الالتقاط: أول ما الأبواب تتفتح أو أول ما الرحلة تبدأ — أيهم يحصل الأول.</p></label>
       <span class="sw on" id="swBoard"><input type="checkbox" id="ruleBoard" checked aria-label="إعلان الصعود التلقائي"></span>
     </div>
     <div class="rowline">
@@ -938,11 +938,18 @@ function update(){
 }
 
 /* ---------- القواعد ---------- */
+/* إعلان الصعود بيعلن بداية الرحلة: أول ما الأبواب تتفتح عند نقطة الالتقاط،
+   أو أول ما الرحلة نفسها تبدأ من عندها — أيهم يحصل الأول. مرة واحدة في الرحلة. */
+function boardingAtStart(source){
+  if(!R.board || S.boardDone) return false;
+  if(S.progress > 1) return false;      /* لسه عند نقطة الالتقاط */
+  S.boardDone = true;
+  announce('boarding', source);
+  return true;
+}
+
 function check(){
-  if(R.board && S.doors && S.progress <= 1 && !S.boardDone){
-    S.boardDone = true;
-    announce('boarding', 'تلقائي — الأبواب اتفتحت');
-  }
+  if(S.doors){ boardingAtStart('تلقائي — الأبواب اتفتحت'); }
   if(R.arrive && S.progress >= 99.5 && !S.arriveDone){
     S.arriveDone = true;
     announce('arrival', 'تلقائي — وصلنا الوجهة');
@@ -966,6 +973,7 @@ function startDrive(){
   S.driving = true;
   el.driveBtn.textContent = 'إيقاف';
   log('العربية اتحركت من نقطة الالتقاط');
+  boardingAtStart('تلقائي — الرحلة بدأت');
   try{ if(actx && actx.state === 'suspended') actx.resume(); }catch(e){}
   S.timer = setInterval(tick, 180);
 }
